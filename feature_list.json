@@ -2308,7 +2308,7 @@
       "name": "Keunggulan bernomor tidak rapi saat rata tengah",
       "phase": 2,
       "module": "Konten",
-      "status": "in-progress",
+      "status": "done",
       "depends_on": ["F102"],
       "description": "Varian numbered feature_grid: teks butir rata kiri di samping nomor walau bagian rata tengah, kolom mengikuti jumlah butir lewat x-portal.adaptive-grid.",
       "acceptance": [
@@ -2316,9 +2316,9 @@
         "4 butir satu baris di layar lebar",
         "Kontrak markup F105 tidak berubah"
       ],
-      "owner": "sesi-f117",
+      "owner": null,
       "handoff": null,
-      "evidence": null,
+      "evidence": "74b3dee. Test portal lulus (665). Cek visual tema mushaf di 360px, 1024px, dan 1280px.",
       "notes": "Jalur cepat. Rencana: docs/plans/F117-plan.md."
     }
   ]

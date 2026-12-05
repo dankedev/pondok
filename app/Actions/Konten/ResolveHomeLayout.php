@@ -9,7 +9,8 @@ use Illuminate\Support\Arr;
  * dengan data blok dari `GetPortalHomeData`. Berjalan sekali dalam urutan DOM dan memutuskan semua hal yang bergantung
  * pada isi, sehingga view hanya merender:
  *
- * - Pengikatan: node isi memakai blok aktif PERTAMA bertipe sama (penempatan berulang menampilkan konten sama).
+ * - Pengikatan (F114): node isi ke-n bertipe X memakai blok aktif ke-n bertipe X (urutan admin, dalam urutan DOM);
+ *   node tanpa blok pasangan dianggap kosong.
  * - Node kosong: node isi tanpa blok, serta `container`/`columns` tanpa anak yang tampil, dibuang beserta pembungkusnya.
  *   `divider` hanya tampil bila ada konten yang tampil di kedua sisinya (di antara saudaranya).
  * - `headingId` unik per penempatan; hero pertama `h1`, selanjutnya `h2`; hero sesudah node bertajuk tetap `h2`
@@ -49,7 +50,7 @@ class ResolveHomeLayout
         $state = ['blocks' => [], 'seq' => 0, 'band' => 0, 'hero' => null, 'titled' => false];
 
         foreach ($blocks as $block) {
-            $state['blocks'][$block['type']] ??= $block;
+            $state['blocks'][$block['type']][] = $block;
         }
 
         $nodes = $this->siblings($layout, true, false, $state);
@@ -149,7 +150,8 @@ class ResolveHomeLayout
                 $extra['columnsClass'] = ThemeStyleMap::columns($node['style'] ?? [], count($children));
             }
         } else {
-            $block = $state['blocks'][array_search($component, ThemeComponents::HOME, true)] ?? null;
+            $type = array_search($component, ThemeComponents::HOME, true);
+            $block = isset($state['blocks'][$type]) ? array_shift($state['blocks'][$type]) : null;
 
             if ($block === null) {
                 return null;

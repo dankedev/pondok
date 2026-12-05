@@ -2339,7 +2339,7 @@
       "owner": null,
       "handoff": null,
       "evidence": "74b3dee. Test portal lulus (665). Cek visual tema mushaf di 360px, 1024px, dan 1280px.",
-      "notes": "Jalur cepat. Rencana: docs/plans/F117-plan.md."
+      "notes": "Jalur cepat. Rencana: docs/plans/F117-plan.md. Lanjutan: 4 butir 2x2 di < 1280px karena 4 kolom terlalu sempit di 1024px (test portal 666 lulus, cek visual lokal-keren 1024px dan 1280px)."
     }
   ]
 }

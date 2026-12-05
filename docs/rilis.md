@@ -52,7 +52,7 @@ unzip -l storage/app/releases/pondok-1.2.0.zip | less
 
 Tema portal adalah satu berkas `resources/themes/<slug>/theme.json` (data saja, tanpa kode, tanpa aset; `slug` harus sama dengan nama folder). Empat tema resmi: `default`, `centered`, `majalah`, `mushaf`. Tema dipilih di Situs > Tampilan; tema yang gagal validasi tampil nonaktif dan portal memakai chrome inti.
 
-Isi manifes v1: `schema_version` (1), `version`, `slug`, `name`, `description`, `min_core`, serta `header`, `footer`, dan `home.layout` (daftar node `{component, variant?, style?, children?}` berurutan bebas: komponen boleh di posisi mana pun, berulang, dan bersarang di `container`/`columns`) yang disusun dari 15 komponen tetap dengan nilai gaya dari enum (padding, kolom, tone, dsb.). Node `blocks` menampilkan semua blok beranda dari admin sesuai urutannya (dipakai `default` dan `centered`); node isi (hero, feed_list, dst.) menampilkan blok aktif pertama bertipe itu. Editor visual dan susunan per situs di database adalah pekerjaan lanjutan dengan skema yang sama. Batas: kedalaman pohon 6, 150 node, 64 KB. Nilai di luar enum dan kunci tak dikenal ditolak; kunci `assets` hanya dikenal inti 1.2.0 ke atas (lihat "Menyusun, menguji, dan menandatangani paket tema ber-CSS").
+Isi manifes v1: `schema_version` (1), `version`, `slug`, `name`, `description`, `min_core`, serta `header`, `footer`, dan `home.layout` (daftar node `{component, variant?, style?, children?}` berurutan bebas: komponen boleh di posisi mana pun, berulang, dan bersarang di `container`/`columns`) yang disusun dari 15 komponen tetap dengan nilai gaya dari enum (padding, kolom, tone, dsb.). Node `blocks` menampilkan semua blok beranda dari admin sesuai urutannya (dipakai `default` dan `centered`); node isi (hero, feed_list, dst.) menampilkan blok aktif bertipe itu sesuai urutan: node ke-n memakai blok ke-n, dan node tanpa blok pasangan tidak ditampilkan. Editor visual dan susunan per situs di database adalah pekerjaan lanjutan dengan skema yang sama. Batas: kedalaman pohon 6, 150 node, 64 KB. Nilai di luar enum dan kunci tak dikenal ditolak; kunci `assets` hanya dikenal inti 1.2.0 ke atas (lihat "Menyusun, menguji, dan menandatangani paket tema ber-CSS").
 
 ### Warna dan huruf tema (tambahan v1, inti 1.1.0)
 
@@ -70,7 +70,7 @@ Kebijakan versi: kunci ini tambahan kompatibel, `schema_version` tetap 1 dan `CO
 
 ### Panduan `home.layout` (skema v1)
 
-Node: `{component, variant?, style?, children?}`. Komponen tata letak: `container` (susun vertikal; di header berderet), `columns` (anak = sel, 2 sampai 4 anak), `divider` (hiasan emas, satu bentuk). Komponen isi mengikat blok beranda aktif pertama bertipe sama: `hero`, `text_image`, `feature_grid` (blok keunggulan), `quote`, `cta`, `video`, `feed_list` (blok konten terbaru). `blocks` adalah preset lama: wajib satu-satunya node, tanpa `style`, varian `default` atau `centered`.
+Node: `{component, variant?, style?, children?}`. Komponen tata letak: `container` (susun vertikal; di header berderet), `columns` (anak = sel, 2 sampai 4 anak), `divider` (hiasan emas, satu bentuk). Komponen isi mengikat blok beranda aktif bertipe sama sesuai urutan (node ke-n bertipe itu memakai blok ke-n; tanpa pasangan, node dilewati): `hero`, `text_image`, `feature_grid` (blok keunggulan), `quote`, `cta`, `video`, `feed_list` (blok konten terbaru). `blocks` adalah preset lama: wajib satu-satunya node, tanpa `style`, varian `default` atau `centered`.
 
 Varian (yang pertama = bawaan bila `variant` dihilangkan):
 
@@ -91,7 +91,7 @@ Aturan perilaku:
 - **Gaya.** Hanya enum `ThemeStyleMap` (tone, padding, gap, align, width, radius, shadow, border, columns); responsif `{base, md, lg}` hanya untuk `columns` dan `padding`. `style.columns` hanya pada `columns` (nilai 1 sampai 4, tidak melebihi jumlah anak). Node bersarang tidak mendapat padding atau gutter bawaan.
 - **Teks.** Tema hanya membawa struktur. Seluruh teks tampil berasal dari data sekolah (blok beranda, navigasi, footer); `name` dan `description` tema bukan teks portal.
 
-Pekerjaan lanjutan (belum ada, diusulkan sebagai issue terpisah menunggu persetujuan): editor visual susunan di Filament dengan susunan per situs di database (memakai skema yang sama), dan pemilihan blok ke-n (`nth`) agar sekolah dengan beberapa blok sejenis bisa menempatkan blok kedua dst. Saat ini node isi selalu memakai blok aktif pertama bertipe itu.
+Pekerjaan lanjutan (belum ada, diusulkan sebagai issue terpisah menunggu persetujuan): editor visual susunan di Filament dengan susunan per situs di database (memakai skema yang sama). Blok kedua dst. bertipe sama ditempatkan dengan mengulang node bertipe itu di susunan (lihat aturan pengikatan di atas).
 
 Kebijakan versi:
 

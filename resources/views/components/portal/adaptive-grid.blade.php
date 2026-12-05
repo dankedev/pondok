@@ -1,4 +1,4 @@
-@props(['count', 'max', 'as' => 'div'])
+@props(['count', 'max'])
 
 {{-- Kolom layar lebar = min(jumlah item, maks.); satu item tanpa grid lebar. 3–4 kolom memakai `.portal-adaptive-grid`
      (app.css) agar baris sisa rata tengah dengan lebar kartu sama. Kelas literal agar ikut build Tailwind. --}}
@@ -11,4 +11,4 @@
     };
 @endphp
 
-<{{ $as }} {{ $attributes->class($classes) }}>{{ $slot }}</{{ $as }}>
+<div {{ $attributes->class($classes) }}>{{ $slot }}</div>

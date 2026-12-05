@@ -2266,7 +2266,7 @@
       "name": "Komponen beranda berulang memakai blok admin berikutnya",
       "phase": 2,
       "module": "Konten",
-      "status": "in-progress",
+      "status": "done",
       "depends_on": ["F102"],
       "description": "Node isi tema bertipe sama dipasangkan dengan blok aktif bertipe sama sesuai urutan: node ke-n memakai blok ke-n. Node tanpa blok pasangan dilewati. Tanpa perubahan skema.",
       "acceptance": [
@@ -2274,9 +2274,9 @@
         "Node tanpa blok pasangan tidak dirender, termasuk pembungkus dan divider yang jadi kosong",
         "Preset blocks tidak berubah"
       ],
-      "owner": "sesi-f114",
+      "owner": null,
       "handoff": null,
-      "evidence": null,
+      "evidence": "c17c8e4. PortalThemeRenderTest dan ThemeMarkupContractTest lulus (43); test portal, Konten, dan editor tema lulus (1787); suite penuh lulus (6494, 5 skipped).",
       "notes": "Jalur cepat. Rencana: docs/plans/F114-plan.md."
     },
     {

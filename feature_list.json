@@ -12,7 +12,7 @@
     "depends_on": "Daftar id fitur yang harus done sebelum fitur ini boleh mulai. Hanya boleh menunjuk id yang ada di file ini.",
     "fitur_dibatalkan": "Jangan dihapus. Ubah status menjadi deferred dan jelaskan di notes."
   },
-  "next_id": "F117",
+  "next_id": "F118",
   "features": [
     {
       "id": "F001",
@@ -2300,6 +2300,26 @@
       "handoff": null,
       "evidence": "GuideLinksTest dan ModuleComplianceTest lulus (15).",
       "notes": "Jalur cepat. Panduan Info PSB, impor data, keamanan akun, dan portal wali belum punya halaman admin yang cocok; tidak ditautkan."
+    },
+    {
+      "id": "F117",
+      "key": "konten-keunggulan-bernomor-rapi",
+      "issue": 173,
+      "name": "Keunggulan bernomor tidak rapi saat rata tengah",
+      "phase": 2,
+      "module": "Konten",
+      "status": "in-progress",
+      "depends_on": ["F102"],
+      "description": "Varian numbered feature_grid: teks butir rata kiri di samping nomor walau bagian rata tengah, kolom mengikuti jumlah butir lewat x-portal.adaptive-grid.",
+      "acceptance": [
+        "Teks butir rata kiri di samping nomor pada bagian rata tengah",
+        "4 butir satu baris di layar lebar",
+        "Kontrak markup F105 tidak berubah"
+      ],
+      "owner": "sesi-f117",
+      "handoff": null,
+      "evidence": null,
+      "notes": "Jalur cepat. Rencana: docs/plans/F117-plan.md."
     }
   ]
 }

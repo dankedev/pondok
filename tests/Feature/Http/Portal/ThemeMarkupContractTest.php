@@ -28,6 +28,8 @@ beforeEach(function () {
         blk('feed', ['source' => 'albums', 'heading' => 'Feed uji']),
         blk('text_image', ['heading' => 'Tentang uji', 'text' => '<p>Isi tentang uji.</p>', 'image' => 'portal/blocks/tentang.jpg', 'image_alt' => 'Foto tentang uji', 'button' => navItem('posts', 'Tombol teks uji')]),
         blk('quote', ['text' => 'Teks kutipan uji', 'source' => 'Sumber uji']),
+        // F114: node quote ke-n memakai blok quote ke-n; manifest beranda lengkap memuat empat node quote.
+        ...array_map(fn (int $n): array => blk('quote', ['text' => "Teks kutipan {$n} uji", 'source' => 'Sumber uji']), [2, 3, 4]),
         blk('video', ['heading' => 'Video seksi uji', 'video_id' => $video->id]),
         blk('cta', ['heading' => 'Ajakan uji', 'variant' => 'light', 'primary' => navItem('posts', 'Tombol ajakan uji')]),
     ]);

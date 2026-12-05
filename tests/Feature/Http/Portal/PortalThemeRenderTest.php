@@ -253,6 +253,7 @@ it('AC-10: carries no portal text in the theme files and shows no manifest text 
 
 it('AC-4: renders a free-order layout in exactly the order of the json, with repeated and nested nodes', function () {
     themeSeed();
+    blkSet([...blkStored(), blk('feed', ['source' => 'posts', 'heading' => 'Feed dua uji']), blk('feed', ['source' => 'albums', 'heading' => 'Feed tiga uji'])]);
     $html = themeHomeWith([
         ['component' => 'quote'],
         ['component' => 'hero'],
@@ -265,9 +266,9 @@ it('AC-4: renders a free-order layout in exactly the order of the json, with rep
         ['component' => 'feed_list'],
         ['component' => 'feed_list'],
     ]);
-    preg_match_all('/Teks kutipan uji|Judul hero uji|Feed uji|Keunggulan uji|Ajakan uji/', profilVisibleText(themeMain($html)), $matches);
+    preg_match_all('/Teks kutipan uji|Judul hero uji|Feed (?:dua |tiga )?uji|Keunggulan uji|Ajakan uji/', profilVisibleText(themeMain($html)), $matches);
 
-    expect($matches[0])->toBe(['Teks kutipan uji', 'Judul hero uji', 'Feed uji', 'Keunggulan uji', 'Ajakan uji', 'Feed uji', 'Feed uji']);
+    expect($matches[0])->toBe(['Teks kutipan uji', 'Judul hero uji', 'Feed uji', 'Keunggulan uji', 'Ajakan uji', 'Feed dua uji', 'Feed tiga uji']);
 });
 
 it('AC-4 and AC-5: shows every block for each official theme, drops hidden and empty blocks and escapes block text', function () {
@@ -294,22 +295,51 @@ it('AC-4 and AC-5: shows every block for each official theme, drops hidden and e
     }
 });
 
-it('AC-5: binds each node to the first active block of its type and repeats it, and lets blocks list every active block in admin order', function () {
+it('F114: binds the n-th node of a type to the n-th active block of that type in DOM order, skips unpaired nodes, and lets blocks list every active block in admin order', function () {
     portalSeedContent();
     blkSet([
         blk('quote', ['text' => 'Kutipan pertama uji']),
         blk('hero', ['title' => 'Hero pertama uji']),
+        blk('quote', ['text' => 'Kutipan tersembunyi uji'], false),
         blk('quote', ['text' => 'Kutipan kedua uji']),
         blk('hero', ['title' => 'Hero kedua uji']),
     ]);
 
-    $main = profilVisibleText(themeMain(themeHomeWith([['component' => 'hero'], ['component' => 'quote'], ['component' => 'hero']])));
+    $main = profilVisibleText(themeMain(themeHomeWith([
+        ['component' => 'hero'],
+        ['component' => 'container', 'children' => [['component' => 'quote'], ['component' => 'hero']]],
+        ['component' => 'quote'],
+        ['component' => 'columns', 'children' => [['component' => 'hero'], ['component' => 'quote']]],
+    ])));
     $blocks = profilVisibleText(themeMain(themeHomeWith([['component' => 'blocks']])));
+    $position = fn (string $html, array $needles): array => array_map(fn (string $needle): int|false => mb_strpos($html, $needle), $needles);
+    $sorted = fn (array $positions): array => collect($positions)->sort()->values()->all();
+    $shown = $position($main, ['Hero pertama uji', 'Kutipan pertama uji', 'Hero kedua uji', 'Kutipan kedua uji']);
 
-    expect(substr_count($main, 'Hero pertama uji'))->toBe(2)
-        ->and($main)->not->toContain('Hero kedua uji')->toContain('Kutipan pertama uji')->not->toContain('Kutipan kedua uji')
-        ->and(collect(['Kutipan pertama uji', 'Hero pertama uji', 'Kutipan kedua uji', 'Hero kedua uji'])->map(fn (string $needle): int|false => mb_strpos($blocks, $needle))->all())
-        ->toBe(collect(['Kutipan pertama uji', 'Hero pertama uji', 'Kutipan kedua uji', 'Hero kedua uji'])->map(fn (string $needle): int|false => mb_strpos($blocks, $needle))->sort()->values()->all());
+    expect(substr_count($main, 'Hero pertama uji'))->toBe(1)
+        ->and(substr_count($main, 'Hero kedua uji'))->toBe(1)
+        ->and(substr_count($main, 'Kutipan pertama uji'))->toBe(1)
+        ->and(substr_count($main, 'Kutipan kedua uji'))->toBe(1)
+        ->and($main)->not->toContain('Kutipan tersembunyi uji')
+        ->and($shown)->not->toContain(false)
+        ->and($shown)->toBe($sorted($shown), 'node ke-n memakai blok ke-n dalam urutan DOM')
+        ->and($position($blocks, ['Kutipan pertama uji', 'Hero pertama uji', 'Kutipan kedua uji', 'Hero kedua uji']))
+        ->toBe($sorted($position($blocks, ['Kutipan pertama uji', 'Hero pertama uji', 'Kutipan kedua uji', 'Hero kedua uji'])));
+});
+
+it('F114: renders nothing for a repeated node without a paired block, including its wrapper', function () {
+    portalSeedContent();
+    blkSet([blk('hero', ['title' => 'Hero tunggal uji']), blk('quote', ['text' => 'Kutipan tunggal uji'])]);
+
+    $once = themeSquash(themeMain(themeHomeWith([['component' => 'hero'], ['component' => 'quote']])));
+    $repeated = themeSquash(themeMain(themeHomeWith([
+        ['component' => 'hero'],
+        ['component' => 'quote'],
+        ['component' => 'divider'],
+        ['component' => 'container', 'style' => ['tone' => 'muted'], 'children' => [['component' => 'quote'], ['component' => 'hero']]],
+    ])));
+
+    expect($repeated)->toBe($once, 'node berulang tanpa blok pasangan, pembungkus, dan divider di ujung tidak dirender');
 });
 
 it('AC-5: renders no element at all for nodes whose block is missing, including wrappers, columns and dividers', function () {
@@ -431,8 +461,9 @@ it('AC-11: keeps exactly one h1, ordered levels and unique ids on every official
         themeExpectOutline(blkHome(), $slug);
     }
 
+    blkSet([...blkStored(), blk('hero', ['title' => 'Judul hero dua uji']), blk('feed', ['source' => 'posts', 'heading' => 'Feed dua uji'])]);
     $withHero = themeExpectOutline(themeHomeWith([['component' => 'hero'], ['component' => 'quote'], ['component' => 'hero'], ['component' => 'feed_list'], ['component' => 'feed_list']]), 'hero berulang');
-    $heroes = array_values(array_filter($withHero, fn (array $h): bool => $h['text'] === 'Judul hero uji'));
+    $heroes = array_values(array_filter($withHero, fn (array $h): bool => str_starts_with($h['text'], 'Judul hero')));
 
     expect(array_column($heroes, 'level'))->toBe([1, 2], 'hero pertama h1, kedua h2');
 
